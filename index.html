@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Countdown 'til New Year ♡</title>
+
+  <!-- Google Fonts: Great Vibes (judul) & EB Garamond (isi) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =========================================================
+       PALET & TOKENS (Scrapbook Marun, Krem, Putih, Emas Hangat)
+       ========================================================= */
+    :root {
+      --maroon-deep: #430d0b;
+      --maroon-base: #641713;
+      --maroon-warm: #7e221b;
+      --cream-paper: #f7f0e2;
+      --cream-soft: #faf5eb;
+      --cream-btn: #f6eee0;
+      --ink-dark: #38110e;
+      --ink-muted: #6b3c37;
+      --gold: #e4be67;
+      --gold-bright: #f7dc94;
+      --white: #ffffff;
+
+      --font-script: "Great Vibes", cursive;
+      --font-serif: "EB Garamond", Georgia, "Times New Roman", serif;
+
+      --shadow-paper: 0 12px 28px rgba(20, 4, 3, 0.42), 0 3px 8px rgba(20, 4, 3, 0.28);
+      --shadow-sticker: drop-shadow(0 5px 8px rgba(20, 4, 3, 0.44));
+      --shadow-btn: 0 6px 18px rgba(20, 4, 3, 0.36);
+      --transition-page: 650ms cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: var(--font-serif);
+      color: var(--cream-soft);
+      background-color: var(--maroon-base);
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    /* =========================================================
+       LATAR BELAKANG TEKSTUR KAIN/KERTAS SCRAPBOOK MARUN + BINGKAI EMAS
+       ========================================================= */
+    .paper-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 34%, rgba(154, 46, 36, 0.48) 0%, rgba(74, 15, 12, 0.88) 76%, rgba(46, 9, 7, 0.96) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 240, 220, 0.028) 0px,
+          rgba(255, 240, 220, 0.028) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(25, 4, 3, 0.04) 0px,
+          rgba(25, 4, 3, 0.04) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        var(--maroon-base);
+    }
+
+    /* Tekstur serat kertas + bintik emas halus */
+    .paper-backdrop::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.28;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.85'/%3E%3C/svg%3E");
+    }
+
+    /* Bingkai tipis bergaya buku kenangan di tepi layar */
+    .paper-backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(228, 190, 103, 0.24);
+      border-radius: 6px;
+      box-shadow: inset 0 0 0 4px rgba(67, 13, 11, 0.35), inset 0 0 0 5px rgba(228, 190, 103, 0.14);
+    }
+
+    /* Partikel kilau emas melayang lembut di latar marun */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* =========================================================
+       TOMBOL MUTE / MUSIK (Fixed kanan atas, min 44x44px)
+       ========================================================= */
+    .music-toggle {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px 13px;
+      border: 1px solid rgba(247, 240, 226, 0.45);
+      border-radius: 999px;
+      background: rgba(56, 17, 14, 0.84);
+      color: var(--cream-soft);
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+      transition: background-color 200ms ease, transform 150ms ease, border-color 200ms ease;
+    }
+
+    .music-toggle:hover {
+      background: rgba(78, 17, 14, 0.96);
+      border-color: var(--gold);
+    }
+
+    .music-toggle:active {
+      transform: scale(0.96);
+    }
+
+    .music-toggle:focus-visible,
+    .btn-cream:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 3px;
+    }
+
+    .music-toggle svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .music-toggle[hidden] {
+      display: none;
+    }
+
+    /* =========================================================
+       SISTEM HALAMAN & TRANSISI FADE HALUS
+       ========================================================= */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 100dvh;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(74px + env(safe-area-inset-top)) 20px calc(42px + env(safe-area-inset-bottom));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      overflow: hidden;
+      transition: opacity var(--transition-page), visibility var(--transition-page);
+    }
+
+    .page.is-active {
+      position: relative;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Layer dekorasi stiker per halaman (tidak memblokir klik, tidak overflow) */
+    .page-decor {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .decor-item {
+      position: absolute;
+      filter: var(--shadow-sticker);
+      user-select: none;
+    }
+
+    /* Untaian lampu hangat & bintang di bagian atas halaman */
+    .top-garland {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1150px, 118vw);
+      height: auto;
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 8px rgba(24, 5, 4, 0.45));
+    }
+
+    /* =========================================================
+       TOMBOL UTAMA BERGAYA KERTAS KREM
+       ========================================================= */
+    .btn-cream {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      min-width: 152px;
+      padding: 11px 28px;
+      border: 1px solid rgba(228, 190, 103, 0.65);
+      border-radius: 999px;
+      background-color: var(--cream-btn);
+      color: var(--ink-dark);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.04rem, 2.8vw, 1.2rem);
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: transform 180ms ease, background-color 200ms ease, box-shadow 200ms ease;
+      text-decoration: none;
+      position: relative;
+      z-index: 5;
+    }
+
+    .btn-cream:hover {
+      background-color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(20, 4, 3, 0.45);
+    }
+
+    .btn-cream:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* =========================================================
+       HALAMAN 1: COUNTDOWN + STIKER SCRAPBOOK MERIAH
+       ========================================================= */
+    .countdown-wrap {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 680px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(18px, 4vw, 28px);
+    }
+
+    /* Kartu kupon/tiket kecil di atas judul */
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border: 1px dashed rgba(228, 190, 103, 0.6);
+      border-radius: 4px;
+      background: rgba(52, 11, 9, 0.58);
+      color: var(--gold-bright);
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .countdown-title {
+      font-family: var(--font-script);
+      font-weight: 400;
+      font-size: clamp(2.6rem, 9.5vw, 4.5rem);
+      line-height: 1.12;
+      color: var(--cream-soft);
+      text-shadow: 0 3px 14px rgba(20, 4, 3, 0.48);
+    }
+
+    /* Bingkai tipis bergaya scrapbook untuk angka hitung mundur */
+    .countdown-frame {
+      position: relative;
+      padding: clamp(18px, 4vw, 28px) clamp(14px, 4vw, 34px);
+      background: rgba(46, 9, 7, 0.34);
+      border: 1px solid rgba(228, 190, 103, 0.34);
+      border-radius: 8px;
+      box-shadow: 0 12px 26px rgba(20, 4, 3, 0.28);
+      width: 100%;
+      max-width: 600px;
+    }
+
+    /* Sudut emas dekoratif pada bingkai countdown */
+    .countdown-frame::before,
+    .countdown-frame::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: var(--gold);
+      border-style: solid;
+      pointer-events: none;
+    }
+
+    .countdown-frame::before {
+      top: 6px;
+      left: 6px;
+      border-width: 2px 0 0 2px;
+    }
+
+    .countdown-frame::after {
+      bottom: 6px;
+      right: 6px;
+      border-width: 0 2px 2px 0;
+    }
+
+    .countdown-grid {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: clamp(4px, 2.2vw, 18px);
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: clamp(54px, 15vw, 104px);
+    }
+
+    .time-value {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.5rem, 10.5vw, 5.1rem);
+      line-height: 1;
+      color: var(--white);
+      text-shadow: 0 3px 14px rgba(20, 4, 3, 0.38);
+    }
+
+    .time-label {
+      margin-top: 8px;
+      font-size: clamp(0.7rem, 2.1vw, 0.9rem);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+
+    .time-sep {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 8vw, 4.1rem);
+      line-height: 0.95;
+      color: var(--gold);
+      user-select: none;
+      padding-top: 2px;
+    }
+
+    .countdown-done {
+      font-family: var(--font-script);
+      font-size: clamp(3.1rem, 12vw, 5.4rem);
+      line-height: 1.1;
+      color: var(--cream-soft);
+      text-shadow: 0 4px 18px rgba(20, 4, 3, 0.45);
+    }
+
+    .countdown-done[hidden],
+    .countdown-grid[hidden] {
+      display: none;
+    }
+
+    .countdown-subtitle {
+      font-family: var(--font-serif);
+      font-size: clamp(1.06rem, 3.4vw, 1.32rem);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--cream-soft);
+      max-width: 34ch;
+      text-shadow: 0 2px 8px rgba(20, 4, 3, 0.4);
+    }
+
+    .ornament-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 240px;
+      color: var(--gold);
+    }
+
+    .ornament-line::before,
+    .ornament-line::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    /* Posisi stiker scrapbook Halaman 1 (aman di HP, makin rame di laptop) */
+    .p1-bow {
+      top: 10%;
+      left: 3%;
+      width: clamp(54px, 14vw, 94px);
+      transform: rotate(-14deg);
+    }
+
+    .p1-gift {
+      top: 11%;
+      right: 3%;
+      width: clamp(56px, 14vw, 96px);
+      transform: rotate(12deg);
+    }
+
+    .p1-heart {
+      bottom: 5%;
+      left: 4%;
+      width: clamp(46px, 12vw, 76px);
+      transform: rotate(-12deg);
+    }
+
+    .p1-glasses {
+      bottom: 4%;
+      right: 3%;
+      width: clamp(62px, 16vw, 98px);
+      transform: rotate(8deg);
+    }
+
+    .p1-ticket {
+      bottom: 18%;
+      left: 2%;
+      width: clamp(78px, 14vw, 118px);
+      transform: rotate(-9deg);
+      display: none;
+    }
+
+    .p1-seal {
+      bottom: 20%;
+      right: 5%;
+      width: clamp(56px, 8vw, 74px);
+      transform: rotate(14deg);
+      display: none;
+    }
+
+    .p1-star-a {
+      top: 26%;
+      left: 9%;
+      width: clamp(22px, 5vw, 34px);
+      transform: rotate(-18deg);
+    }
+
+    .p1-star-b {
+      top: 25%;
+      right: 9%;
+      width: clamp(20px, 4.8vw, 30px);
+      transform: rotate(20deg);
+    }
+
+    .p1-sparkle-a {
+      bottom: 21%;
+      left: 11%;
+      width: 20px;
+    }
+
+    .p1-sparkle-b {
+      bottom: 20%;
+      right: 12%;
+      width: 22px;
+    }
+
+    /* =========================================================
+       HALAMAN 2: UCAPAN (Foto + Scrim + Kembang Api + Ornamen Emas)
+       ========================================================= */
+    .page-greeting {
+      padding: 0;
+      background-color: #2b110c;
+    }
+
+    .greeting-bg-blur {
+      position: absolute;
+      inset: -24px;
+      width: calc(100% + 48px);
+      height: calc(100% + 48px);
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+      filter: blur(22px) sepia(0.35) brightness(0.45) saturate(1.1);
+      pointer-events: none;
+    }
+
+    .greeting-bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      z-index: 0;
+      filter: sepia(0.22) saturate(0.96) brightness(0.9);
+    }
+
+    .greeting-bg-blur.is-missing,
+    .greeting-bg-photo.is-missing {
+      display: none;
+    }
+
+    .greeting-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(72, 28, 16, 0.42) 0%, rgba(28, 10, 7, 0.82) 100%),
+        linear-gradient(180deg, rgba(44, 16, 10, 0.56) 0%, rgba(30, 11, 8, 0.68) 100%);
+    }
+
+    .fireworks-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .greeting-content {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(82px + env(safe-area-inset-top)) 24px calc(44px + env(safe-area-inset-bottom));
+      text-align: center;
+    }
+
+    .greeting-badge {
+      font-size: 0.82rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .greeting-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .greeting-title {
+      font-family: var(--font-script);
+      font-weight: 400;
+      font-size: clamp(3.1rem, 12.2vw, 6.4rem);
+      line-height: 1.12;
+      color: var(--white);
+      text-shadow:
+        0 4px 22px rgba(20, 6, 3, 0.78),
+        0 1px 4px rgba(20, 6, 3, 0.9);
+      max-width: 14ch;
+    }
+
+    .greeting-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .p2-corner-tl {
+      top: 18px;
+      left: 18px;
+      width: clamp(46px, 11vw, 76px);
+      opacity: 0.75;
+    }
+
+    .p2-corner-tr {
+      top: 18px;
+      right: 18px;
+      width: clamp(46px, 11vw, 76px);
+      transform: scaleX(-1);
+      opacity: 0.75;
+    }
+
+    .p2-corner-bl {
+      bottom: 18px;
+      left: 18px;
+      width: clamp(46px, 11vw, 76px);
+      transform: scaleY(-1);
+      opacity: 0.75;
+    }
+
+    .p2-corner-br {
+      bottom: 18px;
+      right: 18px;
+      width: clamp(46px, 11vw, 76px);
+      transform: scale(-1);
+      opacity: 0.75;
+    }
+
+    /* =========================================================
+       HALAMAN 3: SURAT (Kolase Scrapbook Penuh + Kartu Perangko)
+       ========================================================= */
+    .page-letter {
+      justify-content: flex-start;
+      padding-top: calc(76px + env(safe-area-inset-top));
+      padding-bottom: calc(48px + env(safe-area-inset-bottom));
+    }
+
+    .scrapbook-layout {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1020px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    /* Area Polaroid + Alas Kertas Kotak-Kotak + Stiker */
+    .polaroid-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 28px 18px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    /* Kertas motif kotak-kotak (plaid) vintage di belakang polaroid seperti referensi 1 */
+    .plaid-mat {
+      position: absolute;
+      inset: 22px 28px 14px;
+      border-radius: 3px;
+      transform: rotate(-2.4deg);
+      background-color: #27402e;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(140, 28, 24, 0.42) 0 10px, transparent 10px 26px),
+        repeating-linear-gradient(0deg, rgba(140, 28, 24, 0.42) 0 10px, transparent 10px 26px),
+        repeating-linear-gradient(90deg, rgba(228, 190, 103, 0.25) 0 2px, transparent 2px 26px),
+        repeating-linear-gradient(0deg, rgba(228, 190, 103, 0.25) 0 2px, transparent 2px 26px);
+      box-shadow: var(--shadow-paper);
+      border: 2px solid rgba(247, 240, 226, 0.25);
+      z-index: 0;
+    }
+
+    .polaroid-pair {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .polaroid {
+      position: relative;
+      width: clamp(134px, 38vw, 186px);
+      background: var(--white);
+      padding: 7px 7px 10px;
+      border-radius: 2px;
+      box-shadow: var(--shadow-paper);
+      flex-shrink: 0;
+    }
+
+    .polaroid--left {
+      transform: rotate(-6deg) translateX(8px);
+      z-index: 1;
+    }
+
+    .polaroid--right {
+      transform: rotate(5.5deg) translate(-8px, 14px);
+      z-index: 2;
+    }
+
+    /* Selotip washi bermotif di atas polaroid */
+    .polaroid::before {
+      content: "";
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      width: 58px;
+      height: 19px;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(236, 219, 186, 0.85) 0 5px,
+          rgba(217, 178, 95, 0.55) 5px 10px
+        );
+      border-left: 1px dashed rgba(122, 74, 48, 0.35);
+      border-right: 1px dashed rgba(122, 74, 48, 0.35);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    .polaroid-frame {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      background: #f5ede0;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #frame-foto2 {
+      aspect-ratio: 1 / 1;
+    }
+
+    #frame-foto2 img {
+      object-fit: cover;
+      object-position: center bottom;
+    }
+
+    #frame-foto3 {
+      aspect-ratio: 3 / 2;
+    }
+
+    .polaroid-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+
+    .polaroid-frame img.is-missing {
+      display: none;
+    }
+
+    .polaroid-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+
+    .polaroid-frame.show-fallback .polaroid-fallback {
+      display: flex;
+    }
+
+    .polaroid-caption {
+      margin-top: 8px;
+      text-align: center;
+      font-family: var(--font-script);
+      font-size: 1.08rem;
+      color: var(--ink-muted);
+      line-height: 1;
+    }
+
+    /* Hiasan Scrapbook SVG di sekitar polaroid */
+    .sticker {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+      filter: var(--shadow-sticker);
+      z-index: 4;
+    }
+
+    .sticker-glasses {
+      left: -10px;
+      bottom: -16px;
+      width: clamp(86px, 23vw, 126px);
+      transform: rotate(-8deg);
+    }
+
+    .sticker-confetti {
+      right: -10px;
+      bottom: -18px;
+      width: clamp(86px, 23vw, 124px);
+      transform: rotate(10deg);
+    }
+
+    .sticker-star-1 {
+      top: -12px;
+      left: 3%;
+      width: clamp(40px, 10vw, 54px);
+      transform: rotate(-14deg);
+    }
+
+    .sticker-star-2 {
+      top: -8px;
+      right: 2%;
+      width: clamp(34px, 8.5vw, 46px);
+      transform: rotate(16deg);
+    }
+
+    .sticker-bow {
+      top: -22px;
+      left: 40%;
+      width: clamp(70px, 17vw, 96px);
+      transform: rotate(8deg);
+    }
+
+    /* Stiker latar tambahan khusus Halaman 3 */
+    .p3-gift {
+      top: 10%;
+      right: 2%;
+      width: clamp(54px, 13vw, 88px);
+      transform: rotate(10deg);
+    }
+
+    .p3-heart {
+      bottom: 6%;
+      left: 3%;
+      width: clamp(46px, 11vw, 72px);
+      transform: rotate(-12deg);
+    }
+
+    .p3-bow-side {
+      bottom: 14%;
+      right: 3%;
+      width: clamp(52px, 12vw, 80px);
+      transform: rotate(15deg);
+    }
+
+    .p3-ticket {
+      top: 12%;
+      left: 2%;
+      width: clamp(78px, 13vw, 112px);
+      transform: rotate(-11deg);
+      display: none;
+    }
+
+    /* Animasi pelan hidup untuk stiker scrapbook */
+    @keyframes float-gentle {
+      0%, 100% { transform: var(--base-tf, rotate(0deg)) translateY(0); }
+      50% { transform: var(--base-tf, rotate(0deg)) translateY(-5px); }
+    }
+
+    @keyframes twinkle-star {
+      0%, 100% { transform: var(--base-tf, rotate(0deg)) scale(1); }
+      50% { transform: var(--base-tf, rotate(0deg)) scale(1.13); }
+    }
+
+    .sticker-glasses {
+      --base-tf: rotate(-8deg);
+      animation: float-gentle 3.8s ease-in-out infinite;
+    }
+
+    .sticker-confetti {
+      --base-tf: rotate(10deg);
+      animation: float-gentle 4.2s ease-in-out 0.6s infinite;
+    }
+
+    .sticker-star-1 {
+      --base-tf: rotate(-14deg);
+      animation: twinkle-star 2.8s ease-in-out infinite;
+    }
+
+    .sticker-star-2 {
+      --base-tf: rotate(16deg);
+      animation: twinkle-star 3.1s ease-in-out 0.5s infinite;
+    }
+
+    .sticker-bow {
+      --base-tf: rotate(8deg);
+      animation: float-gentle 4.6s ease-in-out 0.3s infinite;
+    }
+
+    /* Kartu Surat Bergaya Perangko Warna Krem + Animasi Kertas Terlipat -> Terbuka */
+    .stamp-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      filter: drop-shadow(0 14px 26px rgba(20, 4, 3, 0.46));
+      perspective: 1200px;
+    }
+
+    .stamp-card {
+      position: relative;
+      background-color: var(--cream-paper);
+      color: var(--ink-dark);
+      padding: 28px 22px 26px;
+      transform-origin: top center;
+      transform: rotateX(-78deg) scaleY(0.32);
+      opacity: 0.15;
+      transition: transform 950ms cubic-bezier(0.22, 1, 0.36, 1), opacity 620ms ease;
+      --r: 6px;
+      --gap: 18px;
+      -webkit-mask:
+        radial-gradient(circle var(--r) at 50% 0, transparent 96%, #000 100%) top / var(--gap) 100% repeat-x,
+        radial-gradient(circle var(--r) at 50% 100%, transparent 96%, #000 100%) bottom / var(--gap) 100% repeat-x,
+        radial-gradient(circle var(--r) at 0 50%, transparent 96%, #000 100%) left / 100% var(--gap) repeat-y,
+        radial-gradient(circle var(--r) at 100% 50%, transparent 96%, #000 100%) right / 100% var(--gap) repeat-y;
+      -webkit-mask-composite: destination-in;
+      mask:
+        radial-gradient(circle var(--r) at 50% 0, transparent 96%, #000 100%) top / var(--gap) 100% repeat-x,
+        radial-gradient(circle var(--r) at 50% 100%, transparent 96%, #000 100%) bottom / var(--gap) 100% repeat-x,
+        radial-gradient(circle var(--r) at 0 50%, transparent 96%, #000 100%) left / 100% var(--gap) repeat-y,
+        radial-gradient(circle var(--r) at 100% 50%, transparent 96%, #000 100%) right / 100% var(--gap) repeat-y;
+      mask-composite: intersect;
+    }
+
+    .stamp-wrapper.is-unfolded .stamp-card {
+      transform: rotateX(0deg) scaleY(1);
+      opacity: 1;
+    }
+
+    /* Lipatan kertas tengah yang perlahan hilang saat terbuka */
+    .stamp-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          180deg,
+          transparent 0%,
+          rgba(78, 32, 22, 0.14) 48%,
+          rgba(255, 252, 244, 0.25) 51%,
+          transparent 58%,
+          rgba(78, 32, 22, 0.08) 100%
+        );
+      opacity: 1;
+      transition: opacity 900ms ease 400ms;
+    }
+
+    .stamp-wrapper.is-unfolded .stamp-card::after {
+      opacity: 0;
+    }
+
+    .stamp-inner {
+      border: 1px solid rgba(101, 24, 20, 0.24);
+      padding: 22px 18px 24px;
+      position: relative;
+      background-image: radial-gradient(rgba(101, 24, 20, 0.035) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+
+    /* Cap pos tipis di pojok kanan atas kartu perangko */
+    .postmark-stamp {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 64px;
+      height: 64px;
+      opacity: 0.28;
+      pointer-events: none;
+      transform: rotate(12deg);
+    }
+
+    /* Segel lilin marun-emas di pojok kanan bawah luar kartu perangko */
+    .wax-seal-badge {
+      position: absolute;
+      bottom: -14px;
+      right: 14px;
+      width: 52px;
+      height: 52px;
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 7px rgba(20, 4, 3, 0.42));
+      transform: rotate(-10deg) scale(0.7);
+      opacity: 0;
+      transition: transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1) 600ms, opacity 420ms ease 600ms;
+    }
+
+    .stamp-wrapper.is-unfolded .wax-seal-badge {
+      transform: rotate(-10deg) scale(1);
+      opacity: 1;
+    }
+
+    /* Buket Bunga Mekar & Bergoyang di Akhir Surat ("for u ♡") */
+    .bouquet-reveal {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transform: translateY(18px) scale(0.86);
+      transition: opacity 650ms ease, transform 750ms cubic-bezier(0.22, 1, 0.36, 1), max-height 650ms ease;
+    }
+
+    .bouquet-reveal.is-visible {
+      opacity: 1;
+      max-height: 240px;
+      transform: translateY(0) scale(1);
+    }
+
+    .bouquet-svg {
+      width: 142px;
+      height: auto;
+      transform-origin: center bottom;
+      animation: bouquet-sway 3.6s ease-in-out infinite;
+    }
+
+    .bouquet-flower {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0.2);
+      transition: transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bouquet-reveal.is-visible .bouquet-flower--1 { transition-delay: 150ms; transform: scale(1); }
+    .bouquet-reveal.is-visible .bouquet-flower--2 { transition-delay: 280ms; transform: scale(1); }
+    .bouquet-reveal.is-visible .bouquet-flower--3 { transition-delay: 400ms; transform: scale(1); }
+    .bouquet-reveal.is-visible .bouquet-flower--4 { transition-delay: 520ms; transform: scale(1); }
+    .bouquet-reveal.is-visible .bouquet-flower--5 { transition-delay: 640ms; transform: scale(1); }
+
+    @keyframes bouquet-sway {
+      0%, 100% { transform: rotate(-2.4deg); }
+      50% { transform: rotate(2.4deg); }
+    }
+
+    .bouquet-label {
+      font-family: var(--font-script);
+      font-size: 1.95rem;
+      line-height: 1;
+      color: var(--maroon-base);
+      letter-spacing: 0.02em;
+    }
+
+    .stamp-header-flourish {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      color: var(--ink-muted);
+    }
+
+    .stamp-header-flourish svg {
+      width: 136px;
+      height: 24px;
+    }
+
+    .letter-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.06rem, 3.4vw, 1.22rem);
+      line-height: 1.72;
+      color: var(--ink-dark);
+      text-align: center;
+      white-space: pre-line;
+      min-height: 11.5em;
+    }
+
+    .typing-caret {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      background-color: var(--maroon-base);
+      animation: blink-caret 750ms steps(1) infinite;
+    }
+
+    .typing-caret.is-done {
+      display: none;
+    }
+
+    @keyframes blink-caret {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .letter-hint {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      opacity: 0.88;
+      min-height: 1.2em;
+    }
+
+    .letter-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* =========================================================
+       LAYOUT LAPTOP / DESKTOP (Kolase Lebih Luas & Rame)
+       ========================================================= */
+    @media (min-width: 860px) {
+      .paper-backdrop::after {
+        inset: 16px;
+      }
+
+      .p1-ticket,
+      .p1-seal,
+      .p3-ticket {
+        display: block;
+      }
+
+      .p1-bow {
+        top: 13%;
+        left: 6%;
+      }
+
+      .p1-gift {
+        top: 13%;
+        right: 6%;
+      }
+
+      .p1-heart {
+        bottom: 7%;
+        left: 9%;
+      }
+
+      .p1-glasses {
+        bottom: 6%;
+        right: 8%;
+      }
+
+      .page-letter {
+        justify-content: center;
+      }
+
+      .scrapbook-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+        align-items: center;
+        gap: 38px;
+      }
+
+      .polaroid-stage {
+        max-width: none;
+        padding: 32px 28px;
+      }
+
+      .plaid-mat {
+        inset: 26px 22px 16px;
+      }
+
+      .polaroid {
+        width: 214px;
+        padding: 8px 8px 12px;
+      }
+
+      .stamp-wrapper {
+        max-width: 520px;
+        transform: rotate(1.1deg);
+      }
+
+      .stamp-card {
+        padding: 32px 26px 30px;
+      }
+
+      .stamp-inner {
+        padding: 26px 24px 28px;
+      }
+
+      .letter-actions {
+        grid-column: 1 / -1;
+        margin-top: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .page {
+        transition: opacity 200ms ease, visibility 200ms ease;
+      }
+      .typing-caret,
+      .sticker-glasses,
+      .sticker-confetti,
+      .sticker-star-1,
+      .sticker-star-2,
+      .sticker-bow,
+      .bouquet-svg {
+        animation: none;
+      }
+      .stamp-card {
+        transform: none;
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Tekstur kain/kertas merah marun + bingkai emas -->
+  <div class="paper-backdrop" aria-hidden="true"></div>
+
+  <!-- Partikel kilau emas melayang lembut -->
+  <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Audio latar autoplay: lagu.mp3 (mulai otomatis saat klik bukaaa!!!) -->
+  <audio id="bg-music" src="lagu.mp3" loop preload="auto"></audio>
+
+  <main class="app-shell">
+    <!-- =======================================================
+         HALAMAN 1: COUNTDOWN
+         ======================================================= -->
+    <section
+      id="page-1"
+      class="page page-countdown is-active"
+      aria-label="Hitung mundur tahun baru"
+    >
+      <!-- Dekorasi Scrapbook & Lampu Meriah Halaman 1 -->
+      <div class="page-decor" aria-hidden="true">
+        <!-- Untaian lampu hangat + bendera kecil kertas di atas -->
+        <svg class="top-garland" viewBox="0 0 1200 108" fill="none">
+          <path d="M0 16 Q300 84 600 32 Q900 84 1200 16" stroke="#E4BE67" stroke-width="2.2" stroke-linecap="round" opacity="0.85" />
+          <path d="M0 24 Q240 62 480 28 Q760 72 1200 22" stroke="#FAF5EB" stroke-width="1.2" stroke-dasharray="4 5" opacity="0.45" />
+          <!-- Bendera kertas krem & emas -->
+          <polygon points="120,40 156,48 134,76" fill="#F7F0E2" stroke="#D9B25F" stroke-width="1.4" />
+          <polygon points="240,54 276,56 256,86" fill="#E4BE67" stroke="#FAF5EB" stroke-width="1.4" />
+          <polygon points="365,52 400,48 386,79" fill="#F7F0E2" stroke="#D9B25F" stroke-width="1.4" />
+          <polygon points="488,40 522,36 508,66" fill="#9E2D24" stroke="#FAF5EB" stroke-width="1.4" />
+          <polygon points="682,42 718,46 698,74" fill="#F7F0E2" stroke="#D9B25F" stroke-width="1.4" />
+          <polygon points="810,54 846,56 828,86" fill="#E4BE67" stroke="#FAF5EB" stroke-width="1.4" />
+          <polygon points="940,50 974,45 960,76" fill="#F7F0E2" stroke="#D9B25F" stroke-width="1.4" />
+          <polygon points="1062,36 1096,28 1086,60" fill="#9E2D24" stroke="#FAF5EB" stroke-width="1.4" />
+          <!-- Bola lampu hangat -->
+          <circle cx="80" cy="34" r="7" fill="#FFE69E" opacity="0.95" />
+          <circle cx="80" cy="34" r="14" fill="#FFE69E" opacity="0.22" />
+          <circle cx="200" cy="54" r="7" fill="#FFF2C6" opacity="0.95" />
+          <circle cx="200" cy="54" r="15" fill="#FFE69E" opacity="0.24" />
+          <circle cx="322" cy="57" r="7" fill="#FFE69E" opacity="0.95" />
+          <circle cx="322" cy="57" r="14" fill="#FFE69E" opacity="0.22" />
+          <circle cx="444" cy="48" r="6.5" fill="#FFF2C6" opacity="0.95" />
+          <circle cx="444" cy="48" r="14" fill="#FFE69E" opacity="0.22" />
+          <circle cx="600" cy="35" r="7.5" fill="#FFE69E" opacity="0.95" />
+          <circle cx="600" cy="35" r="16" fill="#FFE69E" opacity="0.26" />
+          <circle cx="760" cy="52" r="7" fill="#FFF2C6" opacity="0.95" />
+          <circle cx="760" cy="52" r="14" fill="#FFE69E" opacity="0.22" />
+          <circle cx="894" cy="56" r="7" fill="#FFE69E" opacity="0.95" />
+          <circle cx="894" cy="56" r="15" fill="#FFE69E" opacity="0.24" />
+          <circle cx="1020" cy="44" r="6.5" fill="#FFF2C6" opacity="0.95" />
+          <circle cx="1020" cy="44" r="14" fill="#FFE69E" opacity="0.22" />
+          <circle cx="1136" cy="28" r="7" fill="#FFE69E" opacity="0.95" />
+          <circle cx="1136" cy="28" r="14" fill="#FFE69E" opacity="0.22" />
+        </svg>
+
+        <!-- Stiker pita kertas kotak-kotak (kiri atas) -->
+        <svg class="decor-item p1-bow" viewBox="0 0 110 96" fill="none">
+          <path d="M55 44C40 24 14 20 12 38C10 54 34 56 50 50L34 80L48 76L55 58L62 76L76 80L60 50C76 56 100 54 98 38C96 20 70 24 55 44Z" fill="#FAF5EB" stroke="#FAF5EB" stroke-width="10" stroke-linejoin="round" />
+          <path d="M55 44C40 24 14 20 12 38C10 54 34 56 50 50L34 80L48 76L55 58L62 76L76 80L60 50C76 56 100 54 98 38C96 20 70 24 55 44Z" fill="#D9B25F" stroke="#5A1511" stroke-width="2.2" stroke-linejoin="round" />
+          <path d="M22 36H44M66 36H88M34 29V48M76 29V48" stroke="#FAF5EB" stroke-width="2" opacity="0.7" />
+          <circle cx="55" cy="48" r="9" fill="#9E2B22" stroke="#5A1511" stroke-width="2" />
+        </svg>
+
+        <!-- Stiker kado tahun baru (kanan atas) -->
+        <svg class="decor-item p1-gift" viewBox="0 0 104 104" fill="none">
+          <rect x="18" y="34" width="68" height="54" rx="5" fill="#FAF5EB" stroke="#FAF5EB" stroke-width="10" />
+          <rect x="14" y="26" width="76" height="16" rx="4" fill="#FAF5EB" stroke="#FAF5EB" stroke-width="10" />
+          <rect x="18" y="36" width="68" height="52" rx="4" fill="#F2E4CC" stroke="#5A1511" stroke-width="2.2" />
+          <rect x="14" y="26" width="76" height="15" rx="3" fill="#FAF5EB" stroke="#5A1511" stroke-width="2.2" />
+          <rect x="46" y="26" width="12" height="62" fill="#9E2B22" />
+          <rect x="18" y="56" width="68" height="10" fill="#9E2B22" opacity="0.88" />
+          <path d="M52 26C43 13 28 14 31 24C34 30 46 27 52 26Z" fill="#E4BE67" stroke="#5A1511" stroke-width="2" />
+          <path d="M52 26C61 13 76 14 73 24C70 30 58 27 52 26Z" fill="#E4BE67" stroke="#5A1511" stroke-width="2" />
+        </svg>
+
+        <!-- Stiker hati kertas guntingan tangan (kiri bawah) -->
+        <svg class="decor-item p1-heart" viewBox="0 0 90 84" fill="none">
+          <path d="M45 74C45 74 12 53 12 31C12 18 22 10 33 10C39.5 10 43.5 13.8 45 18C46.5 13.8 50.5 10 57 10C68 10 78 18 78 31C78 53 45 74 45 74Z" fill="#FAF5EB" stroke="#FAF5EB" stroke-width="10" stroke-linejoin="round" />
+          <path d="M45 72C45 72 14 52 14 31C14 19 23 12 33 12C39 12 43 15.5 45 20C47 15.5 51 12 57 12C67 12 76 19 76 31C76 52 45 72 45 72Z" fill="#A62A22" stroke="#5A1511" stroke-width="2" />
+          <path d="M45 65C45 65 21 48.5 21 31.5C21 23 27 18.5 33.5 18.5C38.5 18.5 42.5 21.5 45 25.5C47.5 21.5 51.5 18.5 56.5 18.5C63 18.5 69 23 69 31.5C69 48.5 45 65 45 65Z" stroke="#FAF5EB" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.85" />
+        </svg>
+
+        <!-- Stiker gelas bersulang (kanan bawah) -->
+        <svg class="decor-item p1-glasses" viewBox="0 0 96 96" fill="none">
+          <path d="M47 10L49 15L54 17L49 19L47 24L45 19L40 17L45 15L47 10Z" fill="#F7DC94" />
+          <circle cx="32" cy="17" r="2.2" fill="#FFF2C6" />
+          <circle cx="62" cy="19" r="2" fill="#FFF2C6" />
+          <g transform="rotate(-14 35 55)">
+            <path d="M24 26H44L41 53C40.4 58 37.5 61 34 61C30.5 61 27.6 58 27 53L24 26Z" fill="#FAF5EB" stroke="#4E110E" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M26 37H42L40.3 52C39.8 56 37.2 58.6 34 58.6C30.8 58.6 28.2 56 27.7 52L26 37Z" fill="#E8C266" />
+            <line x1="34" y1="61" x2="34" y2="81" stroke="#FAF5EB" stroke-width="3.2" stroke-linecap="round" />
+            <ellipse cx="34" cy="82" rx="11" ry="3.5" fill="#FAF5EB" stroke="#4E110E" stroke-width="2.2" />
+          </g>
+          <g transform="rotate(14 61 55)">
+            <path d="M52 26H72L69 53C68.4 58 65.5 61 62 61C58.5 61 55.6 58 55 53L52 26Z" fill="#FAF5EB" stroke="#4E110E" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M54 37H70L68.3 52C67.8 56 65.2 58.6 62 58.6C58.8 58.6 56.2 56 55.7 52L54 37Z" fill="#F0CF7A" />
+            <line x1="62" y1="61" x2="62" y2="81" stroke="#FAF5EB" stroke-width="3.2" stroke-linecap="round" />
+            <ellipse cx="62" cy="82" rx="11" ry="3.5" fill="#FAF5EB" stroke="#4E110E" stroke-width="2.2" />
+          </g>
+        </svg>
+
+        <!-- Stiker tiket kenangan (tampil di layar lebar, kiri tengah) -->
+        <svg class="decor-item p1-ticket" viewBox="0 0 140 68" fill="none">
+          <path d="M12 8H128C128 16 134 22 134 34C134 46 128 52 128 60H12C12 52 6 46 6 34C6 22 12 16 12 8Z" fill="#F7F0E2" stroke="#5A1511" stroke-width="2" />
+          <rect x="16" y="14" width="108" height="40" stroke="#9E2B22" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="70" y="31" text-anchor="middle" fill="#641713" font-family="Georgia, serif" font-size="9" letter-spacing="2">ADMIT TWO</text>
+          <text x="70" y="46" text-anchor="middle" fill="#38110E" font-family="Georgia, serif" font-style="italic" font-size="13">01 · 01 · 2027</text>
+        </svg>
+
+        <!-- Stiker segel lilin 27 (tampil di layar lebar, kanan tengah) -->
+        <svg class="decor-item p1-seal" viewBox="0 0 74 74" fill="none">
+          <path d="M37 5C45 5 52 8 58 13C64 18 69 26 68 35C68 45 64 55 56 61C48 67 39 70 29 67C19 65 11 58 8 48C5 38 6 27 12 18C18 10 28 5 37 5Z" fill="#A62A22" stroke="#E4BE67" stroke-width="2" />
+          <circle cx="37" cy="37" r="22" stroke="#F7DC94" stroke-width="1.5" opacity="0.85" />
+          <text x="37" y="43" text-anchor="middle" fill="#F7DC94" font-family="Georgia, serif" font-style="italic" font-size="19">27</text>
+        </svg>
+
+        <!-- Bintang-bintang foil emas & kilau -->
+        <svg class="decor-item p1-star-a" viewBox="0 0 36 36" fill="none">
+          <path d="M18 3L21.9 12.8L32.5 13.7L24.4 20.6L26.9 31L18 25.4L9.1 31L11.6 20.6L3.5 13.7L14.1 12.8L18 3Z" fill="#E4BE67" stroke="#FAF5EB" stroke-width="1.8" stroke-linejoin="round" />
+        </svg>
+        <svg class="decor-item p1-star-b" viewBox="0 0 36 36" fill="none">
+          <path d="M18 4L21.2 13.2L30.8 14L23.5 20.2L25.7 29.8L18 24.7L10.3 29.8L12.5 20.2L5.2 14L14.8 13.2L18 4Z" fill="#F2CF78" stroke="#FAF5EB" stroke-width="1.8" stroke-linejoin="round" />
+        </svg>
+        <svg class="decor-item p1-sparkle-a" viewBox="0 0 28 28" fill="none">
+          <path d="M14 2L16.6 11.4L26 14L16.6 16.6L14 26L11.4 16.6L2 14L11.4 11.4L14 2Z" fill="#F7DC94" />
+        </svg>
+        <svg class="decor-item p1-sparkle-b" viewBox="0 0 28 28" fill="none">
+          <path d="M14 2L16.6 11.4L26 14L16.6 16.6L14 26L11.4 16.6L2 14L11.4 11.4L14 2Z" fill="#FAF5EB" opacity="0.9" />
+        </svg>
+      </div>
+
+      <div class="countdown-wrap">
+        <h1 class="countdown-title">countdown 'til new year</h1>
+
+        <div class="countdown-frame">
+          <div id="countdown-grid" class="countdown-grid" aria-live="off">
+            <div class="time-block">
+              <span id="cd-days" class="time-value">0</span>
+              <span class="time-label">hari</span>
+            </div>
+            <span class="time-sep" aria-hidden="true">:</span>
+            <div class="time-block">
+              <span id="cd-hours" class="time-value">00</span>
+              <span class="time-label">jam</span>
+            </div>
+            <span class="time-sep" aria-hidden="true">:</span>
+            <div class="time-block">
+              <span id="cd-minutes" class="time-value">00</span>
+              <span class="time-label">menit</span>
+            </div>
+            <span class="time-sep" aria-hidden="true">:</span>
+            <div class="time-block">
+              <span id="cd-seconds" class="time-value">00</span>
+              <span class="time-label">detik</span>
+            </div>
+          </div>
+
+          <p id="countdown-done" class="countdown-done" hidden>it's 2027!</p>
+        </div>
+
+        <div class="ornament-line" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.3 7.2L22 12l-7.7 2.8L12 22l-2.3-7.2L2 12l7.7-2.8L12 2z" />
+          </svg>
+        </div>
+
+        <!-- Ganti teks di bawah ini jika ingin menyesuaikan kalimatnya -->
+        <p class="countdown-subtitle">miles apart, but counting down together</p>
+
+        <button type="button" id="btn-open-surprise" class="btn-cream">
+          bukaaa!!!
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         HALAMAN 2: UCAPAN
+         ======================================================= -->
+    <section
+      id="page-2"
+      class="page page-greeting"
+      aria-label="Ucapan tahun baru"
+      aria-hidden="true"
+    >
+      <!-- Letakkan foto1.jpg di folder yang sama dengan index.html -->
+      <img
+        id="bg-photo-blur"
+        src="foto1.jpg"
+        alt=""
+        aria-hidden="true"
+        class="greeting-bg-blur"
+      />
+      <img
+        id="bg-photo"
+        src="foto1.jpg"
+        alt="Foto kenangan kita"
+        class="greeting-bg-photo"
+      />
+      <div class="greeting-scrim" aria-hidden="true"></div>
+      <canvas id="fireworks-canvas" class="fireworks-canvas" aria-hidden="true"></canvas>
+
+      <!-- Ornamen sudut emas tipis agar halaman 2 terasa meriah & rapi -->
+      <div class="page-decor" aria-hidden="true" style="z-index: 3;">
+        <svg class="decor-item p2-corner-tl" viewBox="0 0 80 80" fill="none">
+          <path d="M6 74V18C6 11 11 6 18 6H74" stroke="#F7DC94" stroke-width="1.8" />
+          <path d="M14 52V22C14 17 17 14 22 14H52" stroke="#F7DC94" stroke-width="1" opacity="0.7" />
+          <path d="M24 24L26 29L31 31L26 33L24 38L22 33L17 31L22 29L24 24Z" fill="#F7DC94" />
+        </svg>
+        <svg class="decor-item p2-corner-tr" viewBox="0 0 80 80" fill="none">
+          <path d="M6 74V18C6 11 11 6 18 6H74" stroke="#F7DC94" stroke-width="1.8" />
+          <path d="M14 52V22C14 17 17 14 22 14H52" stroke="#F7DC94" stroke-width="1" opacity="0.7" />
+          <path d="M24 24L26 29L31 31L26 33L24 38L22 33L17 31L22 29L24 24Z" fill="#F7DC94" />
+        </svg>
+        <svg class="decor-item p2-corner-bl" viewBox="0 0 80 80" fill="none">
+          <path d="M6 74V18C6 11 11 6 18 6H74" stroke="#F7DC94" stroke-width="1.8" />
+          <path d="M14 52V22C14 17 17 14 22 14H52" stroke="#F7DC94" stroke-width="1" opacity="0.7" />
+        </svg>
+        <svg class="decor-item p2-corner-br" viewBox="0 0 80 80" fill="none">
+          <path d="M6 74V18C6 11 11 6 18 6H74" stroke="#F7DC94" stroke-width="1.8" />
+          <path d="M14 52V22C14 17 17 14 22 14H52" stroke="#F7DC94" stroke-width="1" opacity="0.7" />
+        </svg>
+      </div>
+
+      <div class="greeting-content">
+        <div class="greeting-spacer" aria-hidden="true"></div>
+
+        <div class="greeting-center">
+          <h2 class="greeting-title">Happy New Year Sayanggg! </h2>
+        </div>
+
+        <div class="greeting-actions">
+          <button type="button" id="btn-next" class="btn-cream">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         HALAMAN 3: SURAT
+         ======================================================= -->
+    <section
+      id="page-3"
+      class="page page-letter"
+      aria-label="Surat tahun baru"
+      aria-hidden="true"
+    >
+      <!-- Dekorasi Scrapbook Latar Halaman 3 -->
+      <div class="page-decor" aria-hidden="true">
+        <!-- Untaian lampu hangat di atas -->
+        <svg class="top-garland" viewBox="0 0 1200 100" fill="none">
+          <path d="M0 14 Q300 74 600 26 Q900 74 1200 14" stroke="#E4BE67" stroke-width="2" opacity="0.82" />
+          <circle cx="110" cy="36" r="6.5" fill="#FFE69E" />
+          <circle cx="110" cy="36" r="14" fill="#FFE69E" opacity="0.22" />
+          <circle cx="260" cy="52" r="7" fill="#FFF2C6" />
+          <circle cx="260" cy="52" r="15" fill="#FFE69E" opacity="0.24" />
+          <circle cx="420" cy="46" r="6.5" fill="#FFE69E" />
+          <circle cx="420" cy="46" r="14" fill="#FFE69E" opacity="0.22" />
+          <circle cx="600" cy="28" r="7" fill="#FFF2C6" />
+          <circle cx="600" cy="28" r="15" fill="#FFE69E" opacity="0.24" />
+          <circle cx="780" cy="46" r="6.5" fill="#FFE69E" />
+          <circle cx="780" cy="46" r="14" fill="#FFE69E" opacity="0.22" />
+          <circle cx="940" cy="52" r="7" fill="#FFF2C6" />
+          <circle cx="940" cy="52" r="15" fill="#FFE69E" opacity="0.24" />
+          <circle cx="1090" cy="36" r="6.5" fill="#FFE69E" />
+          <circle cx="1090" cy="36" r="14" fill="#FFE69E" opacity="0.22" />
+        </svg>
+
+        <!-- Stiker kado (kanan atas) -->
+        <svg class="decor-item p3-gift" viewBox="0 0 104 104" fill="none">
+          <rect x="18" y="34" width="68" height="54" rx="5" fill="#FAF5EB" stroke="#FAF5EB" stroke-width="10" />
+          <rect x="14" y="26" width="76" height="16" rx="4" fill="#FAF5EB" stroke="#FAF5EB" stroke-width="10" />
+          <rect x="18" y="36" width="68" height="52" rx="4" fill="#F2E4CC" stroke="#5A1511" stroke-width="2.2" />
+          <rect x="14" y="26" width="76" height="15" rx="3" fill="#FAF5EB" stroke="#5A1511" stroke-width="2.2" />
+          <rect x="46" y="26" width="12" height="62" fill="#9E2B22" />
+          <rect x="18" y="56" width="68" height="10" fill="#9E2B22" opacity="0.88" />
+          <path d="M52 26C43 13 28 14 31 24C34 30 46 27 52 26Z" fill="#E4BE67" stroke="#5A1511" stroke-width="2" />
+          <path d="M52 26C61 13 76 14 73 24C70 30 58 27 52 26Z" fill="#E4BE67" stroke="#5A1511" stroke-width="2" />
+        </svg>
+
+        <!-- Stiker hati kertas (kiri bawah) -->
+        <svg class="decor-item p3-heart" viewBox="0 0 90 84" fill="none">
+          <path d="M45 74C45 74 12 53 12 31C12 18 22 10 33 10C39.5 10 43.5 13.8 45 18C46.5 13.8 50.5 10 57 10C68 10 78 18 78 31C78 53 45 74 45 74Z" fill="#FAF5EB" stroke="#FAF5EB" stroke-width="10" stroke-linejoin="round" />
+          <path d="M45 72C45 72 14 52 14 31C14 19 23 12 33 12C39 12 43 15.5 45 20C47 15.5 51 12 57 12C67 12 76 19 76 31C76 52 45 72 45 72Z" fill="#A62A22" stroke="#5A1511" stroke-width="2" />
+          <path d="M45 65C45 65 21 48.5 21 31.5C21 23 27 18.5 33.5 18.5C38.5 18.5 42.5 21.5 45 25.5C47.5 21.5 51.5 18.5 56.5 18.5C63 18.5 69 23 69 31.5C69 48.5 45 65 45 65Z" stroke="#FAF5EB" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.85" />
+        </svg>
+
+        <!-- Stiker pita kertas (kanan bawah) -->
+        <svg class="decor-item p3-bow-side" viewBox="0 0 110 96" fill="none">
+          <path d="M55 44C40 24 14 20 12 38C10 54 34 56 50 50L34 80L48 76L55 58L62 76L76 80L60 50C76 56 100 54 98 38C96 20 70 24 55 44Z" fill="#FAF5EB" stroke="#FAF5EB" stroke-width="10" stroke-linejoin="round" />
+          <path d="M55 44C40 24 14 20 12 38C10 54 34 56 50 50L34 80L48 76L55 58L62 76L76 80L60 50C76 56 100 54 98 38C96 20 70 24 55 44Z" fill="#D9B25F" stroke="#5A1511" stroke-width="2.2" stroke-linejoin="round" />
+          <circle cx="55" cy="48" r="9" fill="#9E2B22" stroke="#5A1511" stroke-width="2" />
+        </svg>
+
+        <!-- Stiker tiket (layar lebar, kiri atas) -->
+        <svg class="decor-item p3-ticket" viewBox="0 0 140 68" fill="none">
+          <path d="M12 8H128C128 16 134 22 134 34C134 46 128 52 128 60H12C12 52 6 46 6 34C6 22 12 16 12 8Z" fill="#F7F0E2" stroke="#5A1511" stroke-width="2" />
+          <rect x="16" y="14" width="108" height="40" stroke="#9E2B22" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="70" y="31" text-anchor="middle" fill="#641713" font-family="Georgia, serif" font-size="9" letter-spacing="2">MEMORIES</text>
+          <text x="70" y="46" text-anchor="middle" fill="#38110E" font-family="Georgia, serif" font-style="italic" font-size="13">you &amp; me ♡</text>
+        </svg>
+      </div>
+
+      <div class="scrapbook-layout">
+        <!-- Dua Foto Polaroid Miring + Alas Plaid + Stiker SVG -->
+        <div class="polaroid-stage">
+          <div class="plaid-mat" aria-hidden="true"></div>
+
+          <!-- Bintang emas 1 -->
+          <svg class="sticker sticker-star-1" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M18 3L21.9 12.8L32.5 13.7L24.4 20.6L26.9 31L18 25.4L9.1 31L11.6 20.6L3.5 13.7L14.1 12.8L18 3Z" fill="#E4BE67" stroke="#FAF5EB" stroke-width="1.8" stroke-linejoin="round" />
+          </svg>
+
+          <!-- Bintang emas 2 -->
+          <svg class="sticker sticker-star-2" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M18 4L21.2 13.2L30.8 14L23.5 20.2L25.7 29.8L18 24.7L10.3 29.8L12.5 20.2L5.2 14L14.8 13.2L18 4Z" fill="#F2CF78" stroke="#FAF5EB" stroke-width="1.8" stroke-linejoin="round" />
+          </svg>
+
+          <!-- Pita kecil di atas polaroid -->
+          <svg class="sticker sticker-bow" viewBox="0 0 90 60" fill="none" aria-hidden="true">
+            <path d="M45 28C33 12 12 12 10 26C9 38 28 40 42 33L32 52L41 49L45 38L49 49L58 52L48 33C62 40 81 38 80 26C78 12 57 12 45 28Z" fill="#FAF5EB" stroke="#FAF5EB" stroke-width="7" stroke-linejoin="round" />
+            <path d="M45 28C33 12 12 12 10 26C9 38 28 40 42 33L32 52L41 49L45 38L49 49L58 52L48 33C62 40 81 38 80 26C78 12 57 12 45 28Z" fill="#A62A22" stroke="#4E110E" stroke-width="2" stroke-linejoin="round" />
+            <circle cx="45" cy="31" r="6" fill="#E4BE67" stroke="#4E110E" stroke-width="1.8" />
+          </svg>
+
+          <div class="polaroid-pair">
+            <!-- Polaroid 1 (foto2.jpg) -->
+            <figure class="polaroid polaroid--left">
+              <div class="polaroid-frame" id="frame-foto2">
+                <img src="foto2.jpg" alt="Kenangan pertama kita" data-fallback-target="frame-foto2" />
+                <div class="polaroid-fallback">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <circle cx="9" cy="10" r="1.5"></circle>
+                    <path d="M21 15l-5-5L5 19"></path>
+                  </svg>
+                  <span>foto2.jpg</span>
+                </div>
+              </div>
+              <figcaption class="polaroid-caption">us, always</figcaption>
+            </figure>
+
+            <!-- Polaroid 2 (foto3.jpg) -->
+            <figure class="polaroid polaroid--right">
+              <div class="polaroid-frame" id="frame-foto3">
+                <img src="foto3.jpg" alt="Kenangan kedua kita" data-fallback-target="frame-foto3" />
+                <div class="polaroid-fallback">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <circle cx="9" cy="10" r="1.5"></circle>
+                    <path d="M21 15l-5-5L5 19"></path>
+                  </svg>
+                  <span>foto3.jpg</span>
+                </div>
+              </div>
+              <figcaption class="polaroid-caption">ketos ♡</figcaption>
+            </figure>
+          </div>
+
+          <!-- Stiker Gelas Bersulang (SVG) -->
+          <svg class="sticker sticker-glasses" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <path d="M47 11L49 16L54 18L49 20L47 25L45 20L40 18L45 16L47 11Z" fill="#F2CE74" />
+            <circle cx="32" cy="17" r="2.2" fill="#F7E3AE" />
+            <circle cx="62" cy="19" r="2" fill="#F7E3AE" />
+            <g transform="rotate(-14 35 55)">
+              <path d="M24 26H44L41 53C40.4 58 37.5 61 34 61C30.5 61 27.6 58 27 53L24 26Z" fill="#FAF5EB" stroke="#4E110E" stroke-width="2.4" stroke-linejoin="round" />
+              <path d="M26 37H42L40.3 52C39.8 56 37.2 58.6 34 58.6C30.8 58.6 28.2 56 27.7 52L26 37Z" fill="#E8C266" />
+              <line x1="34" y1="61" x2="34" y2="81" stroke="#FAF5EB" stroke-width="3.2" stroke-linecap="round" />
+              <ellipse cx="34" cy="82" rx="11" ry="3.5" fill="#FAF5EB" stroke="#4E110E" stroke-width="2.2" />
+            </g>
+            <g transform="rotate(14 61 55)">
+              <path d="M52 26H72L69 53C68.4 58 65.5 61 62 61C58.5 61 55.6 58 55 53L52 26Z" fill="#FAF5EB" stroke="#4E110E" stroke-width="2.4" stroke-linejoin="round" />
+              <path d="M54 37H70L68.3 52C67.8 56 65.2 58.6 62 58.6C58.8 58.6 56.2 56 55.7 52L54 37Z" fill="#F0CF7A" />
+              <line x1="62" y1="61" x2="62" y2="81" stroke="#FAF5EB" stroke-width="3.2" stroke-linecap="round" />
+              <ellipse cx="62" cy="82" rx="11" ry="3.5" fill="#FAF5EB" stroke="#4E110E" stroke-width="2.2" />
+            </g>
+          </svg>
+
+          <!-- Stiker Confetti / Party Popper (SVG) -->
+          <svg class="sticker sticker-confetti" viewBox="0 0 92 92" fill="none" aria-hidden="true">
+            <path d="M18 76L38 38L58 58L18 76Z" fill="#E6BE64" stroke="#4E110E" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M31 51L45 64" stroke="#9C2D25" stroke-width="3" />
+            <path d="M25 63L34 70" stroke="#FAF5EB" stroke-width="2.6" />
+            <path d="M46 34C50 25 57 22 66 22" stroke="#F7E3AE" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M54 44C62 39 70 40 77 35" stroke="#E6BE64" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M62 55C69 55 75 59 80 56" stroke="#FAF5EB" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="52" cy="18" r="3" fill="#E6BE64" />
+            <circle cx="74" cy="25" r="2.8" fill="#FAF5EB" />
+            <circle cx="78" cy="46" r="2.6" fill="#F0CF7A" />
+            <rect x="61" y="29" width="5" height="5" rx="1" transform="rotate(24 61 29)" fill="#FAF5EB" />
+          </svg>
+        </div>
+
+        <!-- Kartu Surat Bergaya Perangko Warna Krem -->
+        <div class="stamp-wrapper" id="stamp-wrapper">
+          <article class="stamp-card" id="stamp-card" aria-label="Isi surat tahun baru">
+            <div class="stamp-inner">
+              <!-- Cap pos tipis -->
+              <svg class="postmark-stamp" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                <circle cx="40" cy="40" r="32" stroke="#641713" stroke-width="2" />
+                <circle cx="40" cy="40" r="25" stroke="#641713" stroke-width="1" stroke-dasharray="3 3" />
+                <line x1="12" y1="34" x2="68" y2="34" stroke="#641713" stroke-width="1" />
+                <line x1="12" y1="46" x2="68" y2="46" stroke="#641713" stroke-width="1" />
+                <text x="40" y="43" text-anchor="middle" fill="#641713" font-family="Georgia, serif" font-size="9" letter-spacing="1">JAN 2027</text>
+              </svg>
+
+              <div class="stamp-header-flourish" aria-hidden="true">
+                <svg viewBox="0 0 160 28" fill="none">
+                  <path d="M12 14C28 14 34 6 44 10C52 13 56 14 68 14" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                  <path d="M148 14C132 14 126 6 116 10C108 13 104 14 92 14" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                  <path d="M80 21C80 21 71 15.2 71 10.6C71 8 73.1 6 75.6 6C77.4 6 79 7 80 8.5C81 7 82.6 6 84.4 6C86.9 6 89 8 89 10.6C89 15.2 80 21 80 21Z" fill="#7A211B" />
+                </svg>
+              </div>
+
+              <div class="letter-text" aria-live="polite">
+                <span id="typed-letter"></span><span id="typing-caret" class="typing-caret" aria-hidden="true"></span>
+              </div>
+
+              <!-- Buket Bunga Animasi ("for u ♡") muncul di akhir surat -->
+              <div id="bouquet-reveal" class="bouquet-reveal" aria-label="Buket bunga untuk kamu">
+                <svg class="bouquet-svg" viewBox="0 0 180 158" fill="none" aria-hidden="true">
+                  <!-- Tangkai & daun hijau -->
+                  <path d="M90 124 C88 100 72 82 54 68" stroke="#4D6E48" stroke-width="3.2" stroke-linecap="round" />
+                  <path d="M90 124 C90 96 90 76 90 48" stroke="#466642" stroke-width="3.4" stroke-linecap="round" />
+                  <path d="M90 124 C94 98 108 82 126 68" stroke="#4D6E48" stroke-width="3.2" stroke-linecap="round" />
+                  <path d="M90 124 C82 104 68 92 48 88" stroke="#5A7C54" stroke-width="2.6" stroke-linecap="round" />
+                  <path d="M90 124 C98 104 114 92 132 88" stroke="#5A7C54" stroke-width="2.6" stroke-linecap="round" />
+
+                  <ellipse cx="64" cy="86" rx="13" ry="6.5" transform="rotate(-38 64 86)" fill="#6C8F62" />
+                  <ellipse cx="116" cy="86" rx="13" ry="6.5" transform="rotate(38 116 86)" fill="#6C8F62" />
+                  <ellipse cx="78" cy="70" rx="11" ry="5.5" transform="rotate(-55 78 70)" fill="#55754F" />
+                  <ellipse cx="102" cy="70" rx="11" ry="5.5" transform="rotate(55 102 70)" fill="#55754F" />
+
+                  <!-- Bunga 1: Mawar marun tengah atas -->
+                  <g class="bouquet-flower bouquet-flower--1">
+                    <circle cx="90" cy="40" r="14" fill="#A62A22" />
+                    <circle cx="81" cy="44" r="11" fill="#8E221B" />
+                    <circle cx="99" cy="44" r="11" fill="#8E221B" />
+                    <circle cx="90" cy="48" r="11" fill="#BA372E" />
+                    <circle cx="90" cy="43" r="6" fill="#F2C8C2" opacity="0.65" />
+                    <circle cx="90" cy="43" r="3" fill="#7A1812" />
+                  </g>
+
+                  <!-- Bunga 2: Mawar blush pink kiri -->
+                  <g class="bouquet-flower bouquet-flower--2">
+                    <circle cx="56" cy="60" r="11" fill="#E397A6" />
+                    <circle cx="49" cy="66" r="9.5" fill="#D47E91" />
+                    <circle cx="63" cy="66" r="9.5" fill="#D47E91" />
+                    <circle cx="56" cy="70" r="9.5" fill="#ECAEB9" />
+                    <circle cx="56" cy="65" r="4.2" fill="#F7DC94" />
+                  </g>
+
+                  <!-- Bunga 3: Bunga krem-emas kanan -->
+                  <g class="bouquet-flower bouquet-flower--3">
+                    <circle cx="124" cy="60" r="11" fill="#F4D37C" />
+                    <circle cx="117" cy="66" r="9.5" fill="#E4BE67" />
+                    <circle cx="131" cy="66" r="9.5" fill="#E4BE67" />
+                    <circle cx="124" cy="70" r="9.5" fill="#FAE6B1" />
+                    <circle cx="124" cy="65" r="4.2" fill="#9E2B22" />
+                  </g>
+
+                  <!-- Bunga 4: Daisy lavender kecil kiri bawah -->
+                  <g class="bouquet-flower bouquet-flower--4">
+                    <circle cx="44" cy="84" r="6.5" fill="#C6A6DE" />
+                    <circle cx="38" cy="90" r="6" fill="#B690D2" />
+                    <circle cx="50" cy="90" r="6" fill="#B690D2" />
+                    <circle cx="44" cy="94" r="6" fill="#D8C2E8" />
+                    <circle cx="44" cy="89" r="3.2" fill="#F7DC94" />
+                  </g>
+
+                  <!-- Bunga 5: Bunga putih kecil kanan bawah -->
+                  <g class="bouquet-flower bouquet-flower--5">
+                    <circle cx="136" cy="84" r="6.5" fill="#FFFFFF" />
+                    <circle cx="130" cy="90" r="6" fill="#F5EDE0" />
+                    <circle cx="142" cy="90" r="6" fill="#F5EDE0" />
+                    <circle cx="136" cy="94" r="6" fill="#FFFFFF" />
+                    <circle cx="136" cy="89" r="3.2" fill="#E4BE67" />
+                  </g>
+
+                  <!-- Kertas pembungkus buket warna kraft krem -->
+                  <path d="M52 94 L128 94 L106 146 L74 146 Z" fill="#E3CEB0" stroke="#7A5236" stroke-width="1.8" stroke-linejoin="round" />
+                  <path d="M56 94 L90 124 L124 94" fill="#EFE0C9" stroke="#7A5236" stroke-width="1.4" stroke-linejoin="round" />
+                  <path d="M74 146 L90 124 L106 146" fill="#D8BF9B" opacity="0.7" />
+
+                  <!-- Pita marun & emas pengikat buket -->
+                  <path d="M74 126 H106" stroke="#8C2019" stroke-width="6" stroke-linecap="round" />
+                  <path d="M90 126 C81 116 70 119 72 128 C73 134 83 132 90 126 Z" fill="#A62A22" stroke="#4E110E" stroke-width="1.4" />
+                  <path d="M90 126 C99 116 110 119 108 128 C107 134 97 132 90 126 Z" fill="#A62A22" stroke="#4E110E" stroke-width="1.4" />
+                  <path d="M88 128 L80 144 M92 128 L100 144" stroke="#8C2019" stroke-width="3" stroke-linecap="round" />
+                  <circle cx="90" cy="126" r="3.5" fill="#E4BE67" />
+                </svg>
+                <span class="bouquet-label">for u ♡</span>
+              </div>
+
+              <p id="letter-hint" class="letter-hint">Ketuk kartu surat untuk langsung menampilkan semua teks</p>
+            </div>
+          </article>
+
+          <!-- Segel lilin hati di pojok bawah kartu perangko -->
+          <svg class="wax-seal-badge" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 4C39 4 46 7 51 11C56 16 60 23 59 31C59 40 55 48 48 53C41 58 33 61 25 58C16 56 10 50 7 41C4 33 5 23 10 16C15 8 24 4 32 4Z" fill="#9E2B22" stroke="#E4BE67" stroke-width="2" />
+            <circle cx="32" cy="32" r="19" stroke="#F7DC94" stroke-width="1.3" opacity="0.85" />
+            <path d="M32 41C32 41 22 34.5 22 28.5C22 25.4 24.4 23 27.3 23C29.3 23 31 24.2 32 25.8C33 24.2 34.7 23 36.7 23C39.6 23 42 25.4 42 28.5C42 34.5 32 41 32 41Z" fill="#F7DC94" />
+          </svg>
+        </div>
+
+        <div class="letter-actions">
+          <button type="button" id="btn-back-start" class="btn-cream">
+            kembali ke awal
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         1. KONFIGURASI TEKS SURAT (Mudah diedit nanti)
+         ========================================================= */
+      const LETTER_CONTENT =
+        "Happy new year, ayeess!\n\n" +
+        "makasi yaa udh hadir di tahun 2026 ini dan nemenin aku. " +
+        "hari-hariku yg tadinya biasa aja jadi kerasa beda banget karena ada kamuu. " +
+        "makasi juga buat semua ketawa, cerita, dan sabarnya kamu ngadepin aku.\n\n" +
+        "kalo selama ini kehadiranku sempat mengganggu, pernah buat kamu ngga nyaman, " +
+        "nyakitin hati kamuu, atau pernah buat salah, aku minta maaf yaaa sayangg.\n\n" +
+        "sumpah ayess, aslinya aku bahagia banget tahun ini bisa deket sama kamu. " +
+        "kadang masih suka ga percaya sendiri, kyk mikir \"wahh kok bisa yaa aku sedeket ini sama kamuu\".\n\n" +
+        "semoga kamu bahagia terus yaa di 2027, dan semoga kita bisa terus bareng\" yaa sayangg. " +
+        "entah itu main bareng, jalan kesana kemari, pokoknya yang penting sama kamuu. " +
+        "apa pun yang terjadi, aku bakal tetap milih kamu kok.\n\n" +
+        "- nudimz dua belas sija dua absen dua enam";
+
+      // Target: 1 Januari 2027 jam 00:00:00 waktu lokal HP/perangkat
+      const TARGET_DATE = new Date(2027, 0, 1, 0, 0, 0);
+
+      /* =========================================================
+         2. REFERENSI ELEMEN DOM
+         ========================================================= */
+      const pages = {
+        1: document.getElementById("page-1"),
+        2: document.getElementById("page-2"),
+        3: document.getElementById("page-3"),
+      };
+
+      const cdGrid = document.getElementById("countdown-grid");
+      const cdDone = document.getElementById("countdown-done");
+      const cdDays = document.getElementById("cd-days");
+      const cdHours = document.getElementById("cd-hours");
+      const cdMinutes = document.getElementById("cd-minutes");
+      const cdSeconds = document.getElementById("cd-seconds");
+
+      const btnOpenSurprise = document.getElementById("btn-open-surprise");
+      const btnNext = document.getElementById("btn-next");
+      const btnBackStart = document.getElementById("btn-back-start");
+
+      const bgMusic = document.getElementById("bg-music");
+
+      const typedLetterEl = document.getElementById("typed-letter");
+      const typingCaretEl = document.getElementById("typing-caret");
+      const stampWrapperEl = document.getElementById("stamp-wrapper");
+      const stampCardEl = document.getElementById("stamp-card");
+      const bouquetRevealEl = document.getElementById("bouquet-reveal");
+      const letterHintEl = document.getElementById("letter-hint");
+
+      const fireworksCanvas = document.getElementById("fireworks-canvas");
+      const ambientCanvas = document.getElementById("ambient-canvas");
+      const bgPhotoBlur = document.getElementById("bg-photo-blur");
+      const bgPhoto = document.getElementById("bg-photo");
+
+      let currentPage = 1;
+
+      const prefersReducedMotion =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* =========================================================
+         3. PENANGANAN FALLBACK FOTO & TOGGLE SPOTIFY
+         ========================================================= */
+      function hideMissingBgPhoto() {
+        bgPhoto.classList.add("is-missing");
+        if (bgPhotoBlur) bgPhotoBlur.classList.add("is-missing");
+      }
+
+      bgPhoto.addEventListener("error", hideMissingBgPhoto);
+      if (bgPhoto.complete && bgPhoto.naturalWidth === 0) {
+        hideMissingBgPhoto();
+      }
+
+      document.querySelectorAll("img[data-fallback-target]").forEach(function (img) {
+        function showPolaroidFallback() {
+          img.classList.add("is-missing");
+          const frame = document.getElementById(img.getAttribute("data-fallback-target"));
+          if (frame) {
+            frame.classList.add("show-fallback");
+          }
+        }
+
+        img.addEventListener("error", showPolaroidFallback);
+        if (img.complete && img.naturalWidth === 0) {
+          showPolaroidFallback();
+        }
+      });
+
+      const MUSIC_START_SEC = 9;
+      let musicSeeked = false;
+
+      function seekToMusicStart() {
+        if (!bgMusic || musicSeeked) return;
+        try {
+          if (bgMusic.readyState >= 1) {
+            bgMusic.currentTime = MUSIC_START_SEC;
+            musicSeeked = true;
+          }
+        } catch (e) {}
+      }
+
+      if (bgMusic) {
+        bgMusic.removeAttribute("loop");
+        bgMusic.addEventListener("loadedmetadata", seekToMusicStart);
+        bgMusic.addEventListener("ended", function () {
+          bgMusic.currentTime = MUSIC_START_SEC;
+          bgMusic.play().catch(function () {});
+        });
+      }
+
+      function tryStartMusic() {
+        if (!bgMusic || !bgMusic.paused) return;
+        bgMusic.muted = false;
+        bgMusic.volume = 0.85;
+        if (!musicSeeked) {
+          seekToMusicStart();
+        }
+        const p = bgMusic.play();
+        if (p && typeof p.then === "function") {
+          p.then(function () {
+            if (!musicSeeked || bgMusic.currentTime < MUSIC_START_SEC) {
+              try {
+                bgMusic.currentTime = MUSIC_START_SEC;
+                musicSeeked = true;
+              } catch (e) {}
+            }
+          }).catch(function (err) {
+            console.warn("Audio belum bisa diputar:", err);
+          });
+        }
+      }
+
+      // Pastikan audio jalan saat klik pertama kali (dan tetap coba saat klik bukaaa!!!)
+      document.addEventListener("click", tryStartMusic, { once: true });
+      document.addEventListener("touchstart", tryStartMusic, { once: true });
+
+      /* =========================================================
+         4. PARTIKEL KILAU EMAS & CONFETTI LEMBUT DI LATAR (AMBIENT)
+         ========================================================= */
+      const ambientCtx = ambientCanvas.getContext("2d");
+      let ambientDots = [];
+
+      function setupAmbient() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ambientCanvas.width = Math.floor(w * dpr);
+        ambientCanvas.height = Math.floor(h * dpr);
+        ambientCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = w < 600 ? 34 : 58;
+        ambientDots = [];
+        for (let i = 0; i < count; i++) {
+          ambientDots.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 1.1 + Math.random() * 2.4,
+            vy: -(0.14 + Math.random() * 0.28),
+            vx: (Math.random() - 0.5) * 0.18,
+            phase: Math.random() * Math.PI * 2,
+            isStar: i % 5 === 0,
+            color: i % 3 === 0 ? "#FFF3D1" : "#E4BE67",
+          });
+        }
+      }
+
+      function drawMiniStar(context, x, y, size) {
+        context.beginPath();
+        context.moveTo(x, y - size);
+        context.lineTo(x + size * 0.28, y - size * 0.28);
+        context.lineTo(x + size, y);
+        context.lineTo(x + size * 0.28, y + size * 0.28);
+        context.lineTo(x, y + size);
+        context.lineTo(x - size * 0.28, y + size * 0.28);
+        context.lineTo(x - size, y);
+        context.lineTo(x - size * 0.28, y - size * 0.28);
+        context.closePath();
+        context.fill();
+      }
+
+      function animateAmbient(ts) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ambientCtx.clearRect(0, 0, w, h);
+
+        if (currentPage !== 2) {
+          for (let i = 0; i < ambientDots.length; i++) {
+            const d = ambientDots[i];
+            d.x += d.vx;
+            d.y += d.vy;
+            if (d.y < -12) d.y = h + 12;
+            if (d.x < -12) d.x = w + 12;
+            if (d.x > w + 12) d.x = -12;
+
+            const twinkle = 0.28 + 0.42 * (0.5 + 0.5 * Math.sin(ts * 0.002 + d.phase));
+            ambientCtx.globalAlpha = twinkle;
+            ambientCtx.fillStyle = d.color;
+            if (d.isStar) {
+              drawMiniStar(ambientCtx, d.x, d.y, d.r * 2.2);
+            } else {
+              ambientCtx.beginPath();
+              ambientCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+              ambientCtx.fill();
+            }
+          }
+          ambientCtx.globalAlpha = 1;
+        }
+
+        window.requestAnimationFrame(animateAmbient);
+      }
+
+      setupAmbient();
+      if (!prefersReducedMotion) {
+        window.requestAnimationFrame(animateAmbient);
+      }
+
+      /* =========================================================
+         5. LOGIKA COUNTDOWN (1 Januari 2027 00:00 waktu HP)
+         ========================================================= */
+      function pad2(num) {
+        return String(num).padStart(2, "0");
+      }
+
+      function updateCountdown() {
+        const now = new Date();
+        const diff = TARGET_DATE.getTime() - now.getTime();
+
+        if (diff <= 0) {
+          cdGrid.hidden = true;
+          cdDone.hidden = false;
+          return;
+        }
+
+        cdGrid.hidden = false;
+        cdDone.hidden = true;
+
+        const totalSeconds = Math.floor(diff / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        cdDays.textContent = String(days);
+        cdHours.textContent = pad2(hours);
+        cdMinutes.textContent = pad2(minutes);
+        cdSeconds.textContent = pad2(seconds);
+      }
+
+      updateCountdown();
+      window.setInterval(updateCountdown, 1000);
+
+      /* =========================================================
+         6. EFEK MENGETIK SURAT (HALAMAN 3)
+         ========================================================= */
+      let typingTimer = null;
+      let typingIndex = 0;
+      let typingDone = false;
+
+      function stopTyping() {
+        if (typingTimer !== null) {
+          window.clearTimeout(typingTimer);
+          typingTimer = null;
+        }
+      }
+
+      function finishTypingImmediately() {
+        stopTyping();
+        typedLetterEl.textContent = LETTER_CONTENT;
+        typingIndex = LETTER_CONTENT.length;
+        typingDone = true;
+        typingCaretEl.classList.add("is-done");
+        letterHintEl.textContent = "";
+        if (bouquetRevealEl) bouquetRevealEl.classList.add("is-visible");
+      }
+
+      function startTyping() {
+        stopTyping();
+        if (bouquetRevealEl) bouquetRevealEl.classList.remove("is-visible");
+        if (stampWrapperEl) {
+          stampWrapperEl.classList.remove("is-unfolded");
+          window.setTimeout(function () {
+            if (currentPage === 3) stampWrapperEl.classList.add("is-unfolded");
+          }, 90);
+        }
+
+        if (prefersReducedMotion) {
+          if (stampWrapperEl) stampWrapperEl.classList.add("is-unfolded");
+          finishTypingImmediately();
+          return;
+        }
+
+        typedLetterEl.textContent = "";
+        typingIndex = 0;
+        typingDone = false;
+        typingCaretEl.classList.remove("is-done");
+        letterHintEl.textContent = "Ketuk kartu surat untuk langsung menampilkan semua teks";
+
+        function step() {
+          if (typingIndex >= LETTER_CONTENT.length) {
+            typingDone = true;
+            typingCaretEl.classList.add("is-done");
+            letterHintEl.textContent = "";
+            if (bouquetRevealEl) bouquetRevealEl.classList.add("is-visible");
+            return;
+          }
+
+          const ch = LETTER_CONTENT.charAt(typingIndex);
+          typedLetterEl.textContent += ch;
+          typingIndex += 1;
+
+          // Lebih cepat & hidup!
+          let delay = 13;
+          if (ch === "\n") delay = 130;
+          else if (ch === "." || ch === "!" || ch === "?") delay = 105;
+          else if (ch === ",") delay = 55;
+
+          typingTimer = window.setTimeout(step, delay);
+        }
+
+        // Tunggu sebentar sampai kertas selesai mulai terbuka
+        typingTimer = window.setTimeout(step, 520);
+      }
+
+      stampCardEl.addEventListener("click", function () {
+        if (!typingDone && currentPage === 3) {
+          finishTypingImmediately();
+        }
+      });
+
+      /* =========================================================
+         7. ANIMASI KEMBANG API MERIAH & RINGAN (CANVAS, HALAMAN 2)
+         ========================================================= */
+      const ctx = fireworksCanvas.getContext("2d");
+      let fwAnimationId = null;
+      let fwParticles = [];
+      let fwLastBurst = 0;
+      const fwColors = ["#F7DC94", "#FFF4D4", "#E6B26A", "#F7C59F", "#FFFFFF"];
+
+      function resizeFireworks() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        fireworksCanvas.width = Math.floor(w * dpr);
+        fireworksCanvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function spawnBurst() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const cx = w * (0.14 + Math.random() * 0.72);
+        const cy = h * (0.12 + Math.random() * 0.44);
+        const count = 34 + Math.floor(Math.random() * 16);
+        const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+          const speed = (i % 2 === 0 ? 1.5 : 0.85) + Math.random() * 2.3;
+          fwParticles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.01 + Math.random() * 0.009,
+            radius: 1.4 + Math.random() * 1.6,
+            color: color,
+          });
+        }
+      }
+
+      function renderFireworks(timestamp) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        if (timestamp - fwLastBurst > 950) {
+          spawnBurst();
+          fwLastBurst = timestamp;
+        }
+
+        for (let i = fwParticles.length - 1; i >= 0; i--) {
+          const p = fwParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.024;
+          p.vx *= 0.986;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            fwParticles.splice(i, 1);
+            continue;
+          }
+
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        fwAnimationId = window.requestAnimationFrame(renderFireworks);
+      }
+
+      function startFireworks() {
+        if (prefersReducedMotion || fwAnimationId !== null) return;
+
+        resizeFireworks();
+        fwParticles = [];
+        fwLastBurst = 0;
+        spawnBurst();
+        window.setTimeout(function () {
+          if (currentPage === 2) spawnBurst();
+        }, 380);
+        fwAnimationId = window.requestAnimationFrame(renderFireworks);
+      }
+
+      function stopFireworks() {
+        if (fwAnimationId !== null) {
+          window.cancelAnimationFrame(fwAnimationId);
+          fwAnimationId = null;
+        }
+        fwParticles = [];
+        ctx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+      }
+
+      window.addEventListener("resize", function () {
+        setupAmbient();
+        if (currentPage === 2) {
+          resizeFireworks();
+        }
+      });
+
+      /* =========================================================
+         8. NAVIGASI ANTAR HALAMAN (TRANSISI FADE HALUS)
+         ========================================================= */
+      function goToPage(targetPage) {
+        if (targetPage === currentPage || !pages[targetPage]) return;
+
+        const prevEl = pages[currentPage];
+        const nextEl = pages[targetPage];
+
+        prevEl.classList.remove("is-active");
+        prevEl.setAttribute("aria-hidden", "true");
+
+        nextEl.classList.add("is-active");
+        nextEl.setAttribute("aria-hidden", "false");
+
+        currentPage = targetPage;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (targetPage === 2) {
+          startFireworks();
+        } else {
+          stopFireworks();
+        }
+
+        if (targetPage === 3) {
+          startTyping();
+        } else {
+          stopTyping();
+          if (stampWrapperEl) stampWrapperEl.classList.remove("is-unfolded");
+          if (bouquetRevealEl) bouquetRevealEl.classList.remove("is-visible");
+        }
+      }
+
+      btnOpenSurprise.addEventListener("click", function () {
+        tryStartMusic();
+        goToPage(2);
+      });
+
+      btnNext.addEventListener("click", function () {
+        goToPage(3);
+      });
+
+      btnBackStart.addEventListener("click", function () {
+        goToPage(1);
+      });
+    })();
+  </script>
+</body>
+</html>
